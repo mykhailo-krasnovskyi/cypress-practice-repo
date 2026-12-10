@@ -7,9 +7,11 @@
   "type": "commonjs",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "cypress:run": "npx cypress run",
+    "cypress:run:edge": "npx cypress run --browser edge"
   },
   "dependencies": {
-    "cypress": "^16.4.0"
+    "cypress": "^16.4.0",
+    "cypress-mochawesome-reporter": "^5.0.0"
   }
 }

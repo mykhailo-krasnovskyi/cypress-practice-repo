@@ -1,51 +1,45 @@
 /// <reference types="cypress" />
+import HomePage from "../pom/pages/HomePage";
+import SignInForm from "../pom/forms/SignInForm";
+import ToastMessages from "../pom/components/ToastMessages";
+import RegistrationForm from "../pom/forms/RegistrationForm";
+import urls from "../fixtures/urls.json"
 
 describe('Sign In Form', () => {
 
     beforeEach(() => {
-        cy.visit('https://guest:welcome2qauto@qauto.forstudy.space/');
-        cy.get('.header_signin').click();
+        HomePage.visit();
+        HomePage.clickSignInButton();
     })
 
     it.only('1. Successful sign in', () => {
-        // Open page
-        // Open Sign In Form
-        // Enter Email
-        let randomNumbers = Date.now();
-        let email = `michael.krasnovskyi+${randomNumbers}@gmail.com`
-        cy.get('#signinEmail').type(email);
-        // Enter Password
-        cy.get('#signinPassword').type('ZSgeVQhuU3qkvlG');
-        // Click Login button
-        cy.contains('.btn-primary', 'Login').click();
-        // Verify user is logged in
-        cy.contains('You have been successfully logged in').should('be.visible');
-        cy.url().should('eq', 'https://qauto.forstudy.space/panel/garage');
+        cy.env(['TEST_USER_EMAIL', 'TEST_USER_PASSWORD']).then(({ TEST_USER_EMAIL, TEST_USER_PASSWORD }) => {
+            SignInForm.login(TEST_USER_EMAIL, TEST_USER_PASSWORD)
+        })
+        ToastMessages.successfulLoginMessage.should('be.visible');
+        cy.url().should('contain', urls.GARAGE_PAGE);
     })
 
     it('2. Sign In with empty email', () => {
-        cy.get('#signinEmail').focus();
-        cy.get('#signinEmail').blur();
-        cy.contains('Email required').should('be.visible');
-        // cy.get('.invalid-feedback').children('p').should('have.text', 'Email required');
+        SignInForm.triggerErrorOnField(SignInForm.emailField);
+        SignInForm.emptyEmailError.should('be.visible');
     })
 
     it('3. Sign In with empty password', () => {
-        cy.get('#signinPassword').focus();
-        cy.get('#signinPassword').blur();
-        cy.contains('Password required').should('be.visible');
+        SignInForm.triggerErrorOnField(SignInForm.passwordField);
+        SignInForm.emptyPasswordError.should('be.visible');
     })
 
-    it('4. Sign In with wrong credentials', () => {
-        cy.get('#signinEmail').type('michael.krasnovskyi+testUser1@gmail.com');
-        cy.get('#signinPassword').type('fsafsafas');
-        cy.contains('.btn-primary', 'Login').click();
-        cy.contains('Wrong email or password').should('be.visible');
+    it.only('4. Sign In with wrong credentials', () => {
+        cy.env(['TEST_USER_EMAIL']).then(({ TEST_USER_EMAIL }) => {
+            SignInForm.login(TEST_USER_EMAIL, 'fsafsafas')
+        })
+        SignInForm.wrongCredentialsError.should('be.visible');
     })
 
     it('5. Redirect to Registration Form', () => {
-        cy.contains('Registration').click();
-        cy.contains('.modal-title', 'Registration').should('be.visible');
+        SignInForm.clickRegistrationLink();
+        RegistrationForm.formTitle.should('be.visible');
     })
 })
 
